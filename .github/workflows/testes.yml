@@ -1,0 +1,38 @@
+name: Testes da API (todas as linguagens)
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        linguagem: [python, node, go, php, ruby, java]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar pytest e requests
+        run: pip install pytest requests
+      - name: Subir a API (${{ matrix.linguagem }})
+        run: |
+          case "${{ matrix.linguagem }}" in
+            python) python3 python/api.py & ;;
+            node)   node node/api.js & ;;
+            go)     go run go/api.go & ;;
+            php)    php -S localhost:8000 php/api.php & ;;
+            ruby)   gem install webrick --no-document && ruby ruby/api.rb & ;;
+            java)   java java/Api.java & ;;
+          esac
+      - name: Esperar a API responder
+        run: |
+          for i in $(seq 1 40); do
+            curl -sf http://localhost:8000/health && break
+            sleep 0.5
+          done
+      - name: Rodar a suíte única contra ${{ matrix.linguagem }}
+        run: python3 -m pytest testes/test_api.py -v
