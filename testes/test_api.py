@@ -7,26 +7,17 @@ Uso:
   2. python3 test_api.py
   Outra porta/endereço:  API_URL=http://localhost:9000 python3 test_api.py
 """
-import json
 import os
-import urllib.request
-import urllib.error
+
+import requests
 
 BASE = os.environ.get("API_URL", "http://localhost:8000")
 
 
 def req(metodo, rota, dados=None):
-    r = urllib.request.Request(
-        BASE + rota, method=metodo,
-        data=json.dumps(dados).encode() if dados else None,
-        headers={"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(r) as resp:
-            corpo = resp.read().decode()
-            return resp.status, json.loads(corpo) if corpo else None
-    except urllib.error.HTTPError as e:
-        corpo = e.read().decode()
-        return e.code, json.loads(corpo) if corpo else None
+    resp = requests.request(metodo, BASE + rota, json=dados, timeout=5)
+    corpo = resp.json() if resp.content else None
+    return resp.status_code, corpo
 
 
 def test_health():

@@ -1,5 +1,7 @@
 # API Multilinguagem — mesmo contrato, 6 linguagens
 
+![Testes](https://github.com/adalissonborges/api-multilinguagem-qa/actions/workflows/testes.yml/badge.svg)
+
 A mesma API REST de usuários implementada em **Python, Node.js, Go, PHP, Ruby e Java**,
 todas sem framework e sem dependências. O ponto do projeto, para QA: **uma única suíte
 de testes valida todas as implementações**, porque o que se testa é o contrato
